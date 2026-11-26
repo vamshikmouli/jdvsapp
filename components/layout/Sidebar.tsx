@@ -273,6 +273,17 @@ export function Sidebar({ open = false, onClose, collapsed = false }: SidebarPro
               <Icon name="UserCircle" size={16} />
               My account
             </Link>
+            {/* The public site at "/" redirects signed-in users here; ?site=1 shows it anyway. */}
+            <a
+              href="/?site=1"
+              target="_blank"
+              rel="noopener"
+              onClick={() => setMenuOpen(false)}
+              className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+            >
+              <Icon name="Globe" size={16} />
+              School website
+            </a>
             <button
               onClick={handleSignOut}
               className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"

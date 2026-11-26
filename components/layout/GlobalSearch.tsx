@@ -133,7 +133,7 @@ export function GlobalSearch() {
       </div>
 
       {/* Mobile/tablet: icon button that opens a search sheet */}
-      <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 hover:bg-slate-100 rounded-md text-slate-500" title="Search students">
+      <button onClick={() => setMobileOpen(true)} className="lg:hidden p-1.5 sm:p-2 hover:bg-slate-100 rounded-md text-slate-500" title="Search students">
         <Icon name="Search" size={20} />
       </button>
       {mobileOpen && (

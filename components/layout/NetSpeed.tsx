@@ -94,7 +94,7 @@ export function NetSpeed() {
   return (
     <div ref={wrapRef} className="relative">
       <button onClick={toggle} aria-label={`Internet: ${c.label}`} title={`Internet: ${c.label}${mbps !== null ? ` · ${fmtMbps(mbps)}` : ''}${ping !== null ? ` · ${ping} ms` : ''}`}
-        className="flex items-center gap-1.5 p-2 rounded-md hover:bg-slate-100">
+        className="flex items-center gap-1.5 p-1.5 sm:p-2 rounded-md hover:bg-slate-100">
         <Bars n={c.bars} color={color} />
         {mbps !== null && online && <span className="hidden md:inline text-[11px] font-semibold tabular-nums" style={{ color }}>{fmtMbps(mbps)}</span>}
       </button>

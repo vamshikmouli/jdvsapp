@@ -92,7 +92,8 @@ export function TableRowSkeleton({ cols = 6 }: { cols?: number }) {
     <tr className="border-b border-slate-100">
       {Array.from({ length: cols }).map((_, i) => (
         <td key={i} className="py-3 px-6">
-          <Skeleton height={16} width={Math.random() * 60 + 40} />
+          {/* Deterministic widths: Math.random() differed between server and browser (hydration mismatch). */}
+          <Skeleton height={16} width={40 + ((i * 23) % 60)} />
         </td>
       ))}
     </tr>

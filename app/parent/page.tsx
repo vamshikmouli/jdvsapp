@@ -819,6 +819,9 @@ export default function ParentPage() {
                 <span className="hidden xs:inline">Staff</span>
               </a>
             )}
+            <a href="/?site=1" target="_blank" rel="noopener" className="p-2 rounded-lg text-white hover:bg-white/10" title="School website" aria-label="School website">
+              <Icon name="Globe" size={20} />
+            </a>
             <button onClick={handleSignOut} className="p-2 -mr-2 rounded-lg hover:bg-white/10" title="Sign out">
               <Icon name="LogOut" size={20} />
             </button>

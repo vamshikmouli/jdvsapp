@@ -14,6 +14,9 @@ export const STAFF_NAV: NavGroup[] = [
       // Live building board (who is teaching where right now) — all staff. Opens in the same
       // tab; the board's own ← Back button returns to the dashboard.
       { id: 'whos-where', label: "Who's where", icon: 'School' },
+      // Live quiz (antigravityquizapp) — opens in its own tab via one-time SSO (no second
+      // login). Admins only for now; see /admin/quiz + lib/services/quizSso.ts.
+      { id: 'quiz', label: 'Quiz', icon: 'Gamepad2', perm: 'SETTINGS_MANAGE', newTab: true },
     ],
   },
   {

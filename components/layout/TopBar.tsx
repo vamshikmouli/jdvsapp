@@ -66,7 +66,7 @@ function YearSwitcher() {
 
   if (years.length === 0) return null;
   // Phones: a short label ("26-27 •") so the top bar fits and the ☰ menu button stays tappable.
-  const short = (l: string) => l.replace(/^20(\d\d)-(\d\d)$/, '$1-$2');
+  const short = (l: string) => l.replace(/^20(\d\d)[-–](\d\d)$/, '$1-$2'); // hyphen or en dash
   return (
     <div className="relative flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-md pl-1.5 sm:pl-2.5 pr-1 sm:pr-1.5 py-1 sm:py-1.5" title="Academic year — applies to the whole app">
       <Icon name="CalendarRange" size={16} className="hidden sm:block text-slate-400 flex-shrink-0" />
@@ -132,6 +132,12 @@ export function TopBar({ title, subtitle, onMenu, collapsed = false, onToggleCol
         <AddReminderButton />
 
         <NotificationBell />
+
+        {/* School website — "/" sends signed-in users to their dashboard; ?site=1 shows the site. */}
+        <a href="/?site=1" target="_blank" rel="noopener" title="School website" aria-label="School website"
+          className="p-1.5 sm:p-2 rounded-md text-slate-500 hover:text-purple-600 hover:bg-slate-100 transition-colors">
+          <Icon name="Globe" size={20} />
+        </a>
 
         {isParent && (
           <a href="/parent" className="inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-md px-2.5 py-1.5 transition-colors" title="Switch to the Parent app">

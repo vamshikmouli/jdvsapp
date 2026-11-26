@@ -104,7 +104,7 @@ export function NotificationBell() {
       <button
         onClick={toggle}
         aria-label="Notifications"
-        className="relative p-2 rounded-md hover:bg-slate-100 text-slate-600"
+        className="relative p-1.5 sm:p-2 rounded-md hover:bg-slate-100 text-slate-600"
       >
         <Icon name="Bell" size={20} />
         {unread > 0 && (

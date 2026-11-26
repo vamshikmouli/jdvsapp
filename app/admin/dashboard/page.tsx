@@ -135,7 +135,9 @@ export default function DashboardPage() {
             <div className="h-56 flex items-end gap-3 pt-6">
               {Array.from({ length: 13 }).map((_, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
-                  <Skeleton height={`${Math.random() * 70 + 20}%`} width="100%" className="max-w-[34px] rounded-t" />
+                  {/* Varied but deterministic heights — Math.random() here differed between
+                      the server render and the browser and caused a hydration mismatch. */}
+                  <Skeleton height={`${30 + ((i * 37) % 60)}%`} width="100%" className="max-w-[34px] rounded-t" />
                 </div>
               ))}
             </div>
