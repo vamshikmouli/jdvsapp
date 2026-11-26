@@ -303,8 +303,13 @@ export async function getTemplateSpend(startDate: string, endDate: string): Prom
     (tj.data || []).map((t: any) => ({ id: String(t.id), name: t.name, category: t.category ?? null }));
   if (!templates.length) return { rows: [], total: 0 };
 
+  // The UI picks IST calendar dates, but template_analytics buckets by UTC unless
+  // asked otherwise. Align the window to IST midnight (UTC − 5:30) and pass
+  // use_waba_timezone=true so Meta's daily buckets match the dates the user chose.
+  // (Requires the WABA timezone in Meta to be Asia/Kolkata.)
+  const IST_OFFSET = 5.5 * 3600; // seconds
   const toUnix = (d: string, addDays = 0) =>
-    Math.floor(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + addDays) / 1000);
+    Math.floor(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + addDays) / 1000) - IST_OFFSET;
   const start = toUnix(startDate);
   const end = toUnix(endDate, 1);
 
@@ -315,7 +320,7 @@ export async function getTemplateSpend(startDate: string, endDate: string): Prom
   for (let i = 0; i < templates.length; i += 10) {
     const ids = templates.slice(i, i + 10).map((t) => t.id);
     const url = `${GRAPH}/${waba}/template_analytics?granularity=DAILY&start=${start}&end=${end}`
-      + `&metric_types=COST,SENT,DELIVERED&template_ids=${ids.join(',')}&access_token=${token}`;
+      + `&use_waba_timezone=true&metric_types=COST,SENT,DELIVERED&template_ids=${ids.join(',')}&access_token=${token}`;
     const r = await fetch(url);
     const j: any = await r.json().catch(() => ({}));
     if (j.error) return { rows: [], total: 0, error: j.error.error_user_msg || j.error.message || 'Could not load spend from Meta.' };
