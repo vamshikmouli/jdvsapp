@@ -70,7 +70,8 @@ async function uploadToDisk(filename: string, bytes: Buffer, folder: string) {
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    const form = await req.formData();
+    // Narrow typing: this project's FormData type lacks .get(); the runtime object has it.
+    const form = (await req.formData()) as unknown as { get(name: string): unknown };
     // 'logos' is for the school logo (settings); default 'students' for photos.
     const folder = form.get('folder') === 'logos' ? 'logos' : 'students';
     const requiredPerm = folder === 'logos' ? 'SETTINGS_MANAGE' : 'STUDENTS_MANAGE';

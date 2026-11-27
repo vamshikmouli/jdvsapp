@@ -38,7 +38,7 @@ export function useSignedInHome(): { href: string; name: string } | null {
 }
 
 /** Header button: "Login" when signed out, "My dashboard" when already signed in. */
-export function HeaderAuthButton() {
+export function HeaderAuthButton({ loginHref = '#login' }: { loginHref?: string }) {
   const home = useSignedInHome();
   const cls = 'inline-flex items-center gap-1.5 rounded-full bg-purple-700 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-purple-800 min-[380px]:px-4';
   return home ? (
@@ -46,7 +46,7 @@ export function HeaderAuthButton() {
       <Icon name="LayoutDashboard" size={16} /> <span className="hidden min-[380px]:inline">My dashboard</span>
     </a>
   ) : (
-    <a href="#login" aria-label="Login" className={cls}>
+    <a href={loginHref} aria-label="Login" className={cls}>
       <Icon name="LogIn" size={16} /> <span className="hidden min-[380px]:inline">Login</span>
     </a>
   );

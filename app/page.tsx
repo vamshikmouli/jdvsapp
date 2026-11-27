@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import { Icon } from '@/components/Icon';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { LoginPopup } from '@/components/site/LoginPopup';
 import { LoginCard } from '@/components/site/LoginCard';
+import { homeModeFor } from '@/lib/siteHosts';
 import { SessionRedirect, HeaderAuthButton } from '@/components/site/SessionRedirect';
 import { MobileMenu } from '@/components/site/MobileMenu';
 import { PhotoGallery } from '@/components/site/PhotoGallery';
@@ -11,7 +15,8 @@ import {
   ADMISSION_STEPS, ADMISSION_DOCS, AGE_ELIGIBILITY, PHOTOS, whatsappLink,
 } from '@/lib/siteContent';
 
-// Public school website + the staff/parent sign-in (the card in the hero, #login).
+// Public school website + the staff/parent sign-in. What "/" shows depends on the address
+// (lib/siteHosts.ts): www → website, the app domain → login only, local → both (login popup).
 // "/" stays the sign-in route for next-auth, sign-out redirects and the installed
 // app (PWA) — which shows only the sign-in card (see .site-only in globals.css).
 
@@ -40,11 +45,54 @@ function IconBadge({ name, tone = 'green' }: { name: IconName; tone?: 'green' | 
   );
 }
 
-export default function HomePage() {
+// jnanadeepika.app itself: only the staff & parent sign-in (no website), with a link out to
+// the website on www. Also what the installed app (PWA) opens.
+function AppLogin({ siteUrl }: { siteUrl: string }) {
+  return (
+    <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-purple-900 px-4 py-10 text-white">
+      <SessionRedirect />
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <img src={PHOTOS.hero.src} alt="" width={1184} height={760} className="absolute inset-0 h-full w-full scale-125 object-cover opacity-40 blur-2xl" />
+        <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(49,22,102,0.92)_0%,rgba(49,22,102,0.85)_55%,rgba(49,22,102,0.95)_100%)]" />
+        <div className="absolute -left-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-marigold-500/20 blur-3xl" />
+      </div>
+      <div className="relative w-full max-w-sm">
+        <div className="mb-6 text-center">
+          <img src={SITE.logo} alt={`${SITE.name} logo`} className="mx-auto h-24 w-24 drop-shadow-[0_8px_24px_rgba(242,165,22,0.35)]" />
+          <h1 className="mt-3 text-xl font-bold">{SITE.name}</h1>
+          <div className="text-sm text-purple-100/70">Staff &amp; parents</div>
+        </div>
+        <LoginCard />
+        <a href={siteUrl} className="site-only mt-5 flex items-center justify-center gap-2 text-sm font-semibold text-marigold-300 hover:text-white">
+          <Icon name="Globe" size={16} /> Visit our school website <Icon name="ArrowRight" size={14} />
+        </a>
+      </div>
+    </div>
+  );
+}
+
+export default async function HomePage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await props.searchParams;
+  const resolved = homeModeFor((await headers()).get('host'));
+  // Local testing only: ?as=app / ?as=site previews the production faces.
+  const as = process.env.NODE_ENV !== 'production' ? sp.as : undefined;
+  const mode = as === 'app' || as === 'site' ? as : resolved.mode;
+  const appUrl = mode === 'site' ? resolved.appUrl : '';
+
+  if (mode === 'app') {
+    const siteUrl = resolved.siteUrl.startsWith('http') ? resolved.siteUrl : '/?site=1';
+    // In-app "School website" links (/?site=1) open the website on www.
+    if (sp.site !== undefined && siteUrl.startsWith('http')) redirect(siteUrl);
+    return <AppLogin siteUrl={siteUrl} />;
+  }
+
+  // On www the login lives on the app domain (that is where the session cookie is set);
+  // elsewhere it is the popup.
+  const loginHref = mode === 'site' ? `${appUrl}/` : '#login';
   const year = new Date().getFullYear();
   return (
     <div className="min-h-[100dvh] bg-[#faf7ff] text-slate-800">
-      <SessionRedirect />
+      {mode === 'combined' && <SessionRedirect />}
 
       {/* ---------- Header ---------- */}
       <header className="site-only sticky top-0 z-40 border-b border-purple-900/10 bg-white/90 backdrop-blur">
@@ -64,7 +112,7 @@ export default function HomePage() {
             ))}
           </nav>
           <div className="flex flex-shrink-0 items-center gap-2">
-            <HeaderAuthButton />
+            <HeaderAuthButton loginHref={loginHref} />
             <MobileMenu items={NAV} />
           </div>
         </div>
@@ -72,19 +120,22 @@ export default function HomePage() {
 
       {/* ---------- Hero + sign-in ---------- */}
       <section id="top" className="relative overflow-hidden bg-purple-900 text-white">
-        {/* Slideshow: front view of the new building, then a high (drone-style) view of the
-            campus — each drifting slowly. A purple wash on the text side keeps it readable. */}
-        <img src={PHOTOS.hero.src} alt={PHOTOS.hero.alt} width={1184} height={760} fetchPriority="high"
-          className="hero-drone pointer-events-none absolute inset-0 h-full w-full object-cover object-[60%_35%]" />
-        <img src={PHOTOS.heroTop.src} alt={PHOTOS.heroTop.alt} width={1765} height={719} fetchPriority="low"
-          className="hero-slide-2 pointer-events-none absolute inset-0 h-full w-full object-cover object-[62%_50%]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-purple-900/90 via-purple-900/55 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-purple-900/70 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,rgba(242,165,22,0.22),transparent_40%)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-20">
-          <div className="site-only">
-            <img src={SITE.logo} alt={`${SITE.name} logo`} className="h-24 w-24 drop-shadow-[0_8px_24px_rgba(242,165,22,0.35)] sm:h-28 sm:w-28" />
-            <div className="mt-5 flex flex-wrap gap-2">
+        {/* Background: a soft, blurred copy of the building under a purple wash (blur hides
+            that the photo is small), with two slow glows and a faint dot pattern. */}
+        <div aria-hidden className="site-only pointer-events-none absolute inset-0">
+          <img src={PHOTOS.hero.src} alt="" width={1184} height={760}
+            className="hero-ambient absolute inset-0 h-full w-full object-cover opacity-50 blur-2xl" />
+          <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(49,22,102,0.97)_0%,rgba(49,22,102,0.9)_45%,rgba(49,22,102,0.72)_100%)]" />
+          <div className="hero-glow absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-marigold-500/20 blur-3xl" />
+          <div className="hero-glow-2 absolute -bottom-40 right-0 h-[30rem] w-[30rem] rounded-full bg-purple-400/25 blur-3xl" />
+          <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,black,transparent_85%)]" />
+        </div>
+
+        <div className="site-only relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-20 pt-8 sm:pt-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:py-16 xl:max-w-7xl">
+          {/* ---- Text ---- */}
+          <div className="order-2 lg:order-1">
+            <img src={SITE.logo} alt={`${SITE.name} logo`} className="hidden h-20 w-20 drop-shadow-[0_8px_24px_rgba(242,165,22,0.35)] sm:block" />
+            <div className="flex flex-wrap gap-2 sm:mt-5">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/20">
                 <Icon name="Award" size={14} className="text-marigold-300" /> Since {SITE.founded} · {new Date().getFullYear() - SITE.founded} years
               </span>
@@ -95,7 +146,7 @@ export default function HomePage() {
             <h1 className="mt-4 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
               Achieving <span className="text-marigold-300">Excellence</span> Together
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-purple-50/85">
+            <p className="mt-4 max-w-xl text-base text-purple-50/85 sm:text-lg">
               {SITE.meaning} in {SITE.place} — an English-medium school from {SITE.levels}, with strong academics, good values and room to play, perform and grow.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -106,19 +157,59 @@ export default function HomePage() {
               <a href={`tel:+91${SITE.phone}`} className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/30 hover:bg-white/10">
                 <Icon name="Phone" size={18} /> Call {SITE.phoneDisplay}
               </a>
+              <a href={loginHref} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/30 backdrop-blur hover:bg-white/20">
+                <Icon name="LogIn" size={18} /> Staff &amp; parent login
+              </a>
             </div>
           </div>
 
-          <div id="login" className="mx-auto w-full max-w-sm scroll-mt-24">
-            {/* Installed app (PWA): just the logo + sign-in, no website. */}
-            <div className="app-only mb-6 text-center">
-              <img src={SITE.logo} alt="" className="mx-auto h-24 w-24" />
-              <div className="mt-3 text-xl font-bold">{SITE.name}</div>
-              <div className="text-sm text-purple-100/70">Staff &amp; parents</div>
+          {/* ---- Photo showcase: framed, sharp photos (never stretched past their size).
+                 Shot A: the new building, slow push-in. Shot B: the wide campus view,
+                 gliding sideways like a drone pass. ---- */}
+          <div className="order-1 lg:order-2">
+            <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+              <div aria-hidden className="absolute -right-3 -top-3 h-full w-full rotate-2 rounded-[2rem] bg-gradient-to-br from-marigold-400/45 to-purple-400/20 sm:-right-5 sm:-top-5" />
+              <figure className="relative aspect-[3/2] overflow-hidden rounded-[2rem] bg-purple-800 shadow-2xl shadow-black/40 ring-1 ring-white/20">
+                <img src={PHOTOS.hero.src} alt={PHOTOS.hero.alt} width={1184} height={760} fetchPriority="high"
+                  className="hero-shot-a absolute inset-0 h-full w-full object-cover object-[58%_50%]" />
+                <img src={PHOTOS.heroTop.src} alt={PHOTOS.heroTop.alt} width={1765} height={719} loading="eager"
+                  className="hero-shot-b absolute inset-y-0 left-0 h-full w-auto max-w-none" />
+                <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/60 to-transparent" />
+                <figcaption className="absolute inset-x-4 bottom-4 flex items-end justify-end gap-3 text-right">
+                  <span className="grid justify-items-end text-sm font-semibold text-white drop-shadow">
+                    <span className="hero-cap-a inline-flex items-center gap-2 [grid-area:1/1]"><Icon name="Building2" size={16} className="text-marigold-300" /> Our new school building</span>
+                    <span className="hero-cap-b inline-flex items-center gap-2 [grid-area:1/1]"><Icon name="Trees" size={16} className="text-marigold-300" /> Our campus, Kyalanur</span>
+                  </span>
+                  <span aria-hidden className="flex gap-1.5 pb-1">
+                    <span className="h-1 w-7 overflow-hidden rounded-full bg-white/30"><span className="hero-bar-a block h-full w-full origin-left rounded-full bg-marigold-300" /></span>
+                    <span className="h-1 w-7 overflow-hidden rounded-full bg-white/30"><span className="hero-bar-b block h-full w-full origin-left rounded-full bg-marigold-300" /></span>
+                  </span>
+                </figcaption>
+              </figure>
+              {/* Floating cards */}
+              <div className="hero-float absolute -bottom-7 -left-3 hidden items-center gap-3 rounded-2xl bg-white px-4 py-3 text-purple-900 shadow-xl shadow-purple-900/30 sm:flex">
+                <img src={SITE.logoSmall} alt="" className="h-10 w-10" />
+                <div className="leading-tight">
+                  <div className="text-sm font-bold">Est. {SITE.founded}</div>
+                  <div className="text-xs text-slate-500">{SITE.levels} · English medium</div>
+                </div>
+              </div>
+              <div className="hero-float-2 absolute -top-4 left-6 hidden items-center gap-1.5 rounded-full bg-marigold-500 px-3 py-1.5 text-xs font-bold text-purple-900 shadow-lg sm:inline-flex">
+                <Icon name="MapPin" size={14} /> {SITE.place}, Kolar District
+              </div>
             </div>
-            <LoginCard />
-            <p className="site-only mt-3 text-center text-xs text-purple-100/60">For school staff and parents of enrolled students.</p>
           </div>
+        </div>
+
+        {/* Installed app (PWA): just the logo + sign-in, no website. On the website the
+            sign-in is a popup (LoginPopup), opened from any "#login" link. */}
+        <div className="relative mx-auto w-full max-w-sm px-4">
+          <div className="app-only mb-6 text-center">
+            <img src={SITE.logo} alt="" className="mx-auto h-24 w-24" />
+            <div className="mt-3 text-xl font-bold">{SITE.name}</div>
+            <div className="text-sm text-purple-100/70">Staff &amp; parents</div>
+          </div>
+          {mode === 'combined' && <LoginPopup logo={SITE.logoSmall} name={SITE.name} />}
         </div>
       </section>
 
@@ -364,7 +455,7 @@ export default function HomePage() {
             <div className="text-sm font-semibold uppercase tracking-wider text-marigold-300">Quick links</div>
             <ul className="mt-3 grid grid-cols-2 gap-2 text-sm">
               {NAV.map((n) => <li key={n.href}><a href={n.href} className="hover:text-white">{n.label}</a></li>)}
-              <li><a href="#login" className="hover:text-white">Staff &amp; parent login</a></li>
+              <li><a href={loginHref} className="hover:text-white">Staff &amp; parent login</a></li>
             </ul>
           </div>
           <div>

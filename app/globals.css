@@ -258,13 +258,44 @@ html:has(#top) { scroll-behavior: smooth; }
   #top { min-height: 100dvh; display: flex; align-items: center; }
 }
 
-/* Home-page top section: a slow two-photo slideshow (new building front view, then a
-   high drone-style view of the campus), each drifting gently like a drone shot. */
-@keyframes hero-drift { from { transform: scale(1.14) translate3d(0, 2%, 0); } to { transform: scale(1.02) translate3d(0, 0, 0); } }
-@keyframes hero-swap  { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
-.hero-drone { animation: hero-drift 9s ease-in-out infinite alternate; transform-origin: 60% 40%; }
-.hero-slide-2 { opacity: 0; animation: hero-swap 18s ease-in-out infinite, hero-drift 9s ease-in-out infinite alternate; transform-origin: 62% 50%; }
+/* Home-page top section (app/page.tsx). A framed photo showcase, 20s loop:
+   Shot A (0–50%): the new building — slow push-in.
+   Shot B (50–100%): the wide campus view — glides sideways like a drone pass.
+   Photos stay at (or below) their real size, so they never look blurry; each move
+   resets while its shot is hidden, so the loop never jumps on screen. */
+@keyframes hero-show-a { 0%, 46% { opacity: 1; } 52%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes hero-show-b { 0%, 46% { opacity: 0; } 52%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hero-push { 0% { transform: scale(1); } 52% { transform: scale(1.1); } 53%, 100% { transform: scale(1); } }
+@keyframes hero-glide { 0%, 46% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-38%, 0, 0); } }
+@keyframes hero-bar-a { 0% { transform: scaleX(0); } 50% { transform: scaleX(1); } 50.5%, 100% { transform: scaleX(0); } }
+@keyframes hero-bar-b { 0%, 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+@keyframes hero-float { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -8px, 0); } }
+@keyframes hero-ambient { from { transform: scale(1.2); } to { transform: scale(1.35) translate3d(-2%, 1%, 0); } }
+@keyframes hero-glow { from { opacity: .6; transform: scale(1); } to { opacity: 1; transform: scale(1.15); } }
+.hero-shot-a { transform-origin: 58% 45%; animation: hero-show-a 20s ease-in-out infinite, hero-push 20s ease-out infinite; }
+.hero-shot-b { opacity: 0; will-change: transform; animation: hero-show-b 20s ease-in-out infinite, hero-glide 20s linear infinite; }
+.hero-cap-a { animation: hero-show-a 20s ease-in-out infinite; }
+.hero-cap-b { opacity: 0; animation: hero-show-b 20s ease-in-out infinite; }
+.hero-bar-a { animation: hero-bar-a 20s linear infinite; }
+.hero-bar-b { transform: scaleX(0); animation: hero-bar-b 20s linear infinite; }
+.hero-float { animation: hero-float 3.5s ease-in-out infinite alternate; }
+.hero-float-2 { animation: hero-float 4.5s ease-in-out -2s infinite alternate; }
+.hero-ambient { animation: hero-ambient 30s ease-in-out infinite alternate; }
+.hero-glow { animation: hero-glow 8s ease-in-out infinite alternate; }
+.hero-glow-2 { animation: hero-glow 10s ease-in-out -4s infinite alternate; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-drone { animation: none; }
-  .hero-slide-2 { animation: none; opacity: 0; }
+  .hero-shot-a, .hero-cap-a, .hero-bar-a, .hero-float, .hero-float-2, .hero-ambient, .hero-glow, .hero-glow-2 { animation: none; }
+  .hero-shot-b, .hero-cap-b, .hero-bar-b { animation: none; opacity: 0; }
+}
+
+/* Sign-in popup (components/site/LoginPopup.tsx). Website: hidden until opened, then a
+   centered card over a purple backdrop. Installed app: always shown inline, no popup chrome. */
+.login-layer { display: none; }
+.login-layer[data-open] { display: flex; position: fixed; inset: 0; z-index: 60; padding: 1rem; overflow-y: auto; }
+.login-layer[data-open] .login-panel { margin: auto; animation: login-pop .22s ease-out; }
+@keyframes login-pop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (display-mode: standalone) {
+  .login-layer { display: block !important; position: static !important; padding: 0 !important; overflow: visible !important; }
+  .login-chrome { display: none !important; }
+  .login-panel { margin: 0 auto; animation: none !important; }
 }
