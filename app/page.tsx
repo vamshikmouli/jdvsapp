@@ -63,7 +63,7 @@ function AppLogin({ siteUrl }: { siteUrl: string }) {
           <div className="text-sm text-purple-100/70">Staff &amp; parents</div>
         </div>
         <LoginCard />
-        <a href={siteUrl} className="site-only mt-5 flex items-center justify-center gap-2 text-sm font-semibold text-marigold-300 hover:text-white">
+        <a href={siteUrl} target="_blank" rel="noopener" className="mt-5 flex items-center justify-center gap-2 text-sm font-semibold text-marigold-300 hover:text-white">
           <Icon name="Globe" size={16} /> Visit our school website <Icon name="ArrowRight" size={14} />
         </a>
       </div>
@@ -91,7 +91,7 @@ export default async function HomePage(props: { searchParams: Promise<Record<str
   const loginHref = mode === 'site' ? `${appUrl}/` : '#login';
   const year = new Date().getFullYear();
   return (
-    <div className="min-h-[100dvh] bg-[#faf7ff] text-slate-800">
+    <div className={`min-h-[100dvh] bg-[#faf7ff] text-slate-800${mode === 'site' ? ' face-site' : ''}`}>
       {mode === 'combined' && <SessionRedirect />}
 
       {/* ---------- Header ---------- */}

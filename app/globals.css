@@ -252,10 +252,12 @@ input[type='number'] {
    just the logo + sign-in card, not the marketing site. */
 html:has(#top) { scroll-behavior: smooth; }
 .app-only { display: none; }
+/* .face-site = the www website: always the full site, even when the installed app opens it
+   (its "School website" globe), so the app-only trimming never applies there. */
 @media (display-mode: standalone) {
-  .site-only { display: none !important; }
-  .app-only { display: block; }
-  #top { min-height: 100dvh; display: flex; align-items: center; }
+  .site-only:not(.face-site *) { display: none !important; }
+  .app-only:not(.face-site *) { display: block; }
+  #top:not(.face-site *) { min-height: 100dvh; display: flex; align-items: center; }
 }
 
 /* Home-page top section (app/page.tsx). A framed photo showcase, 20s loop:
